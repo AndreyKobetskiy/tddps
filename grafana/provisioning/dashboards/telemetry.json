@@ -1,0 +1,5626 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 11,
+      "panels": [],
+      "title": "Токарный станок",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:об/мин",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/speed_rpm"
+        }
+      ],
+      "title": "Токарный станок — Скорость шпинделя",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:%",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "id": 13,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/load_pct"
+        }
+      ],
+      "title": "Токарный станок — Нагрузка",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:°C",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "id": 14,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/motor_temp_c"
+        }
+      ],
+      "title": "Токарный станок — Температура двигателя",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:А",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "id": 15,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/current_a"
+        }
+      ],
+      "title": "Токарный станок — Ток",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:В",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "id": 16,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/voltage_v"
+        }
+      ],
+      "title": "Токарный станок — Напряжение",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:кВт",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/power_kw"
+        }
+      ],
+      "title": "Токарный станок — Мощность",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:°C",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 25
+      },
+      "id": 18,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/case_temp_c"
+        }
+      ],
+      "title": "Токарный станок — Температура корпуса",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:мм/с",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 25
+      },
+      "id": 19,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/vibration_x_mm_s"
+        }
+      ],
+      "title": "Токарный станок — Вибрация X",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:мм/с",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 33
+      },
+      "id": 20,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/vibration_y_mm_s"
+        }
+      ],
+      "title": "Токарный станок — Вибрация Y",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "datasource": {
+        "type": "grafana-mqtt-datasource",
+        "uid": "mqtt-local"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix:мм/с",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Эталон"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 33
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "topic": "telemetry/1/vibration_z_mm_s"
+        }
+      ],
+      "title": "Токарный станок — Вибрация Z",
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "point",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "readings",
+            "format": "json",
+            "replace": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "machine_id": true,
+              "field": true,
+              "point": true,
+              "readings": true,
+              "events": true,
+              "t": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "ref": "Эталон"
+            }
+          }
+        },
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(\\d+)$",
+            "renamePattern": "Наблюдатель $1"
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "id": 30,
+      "panels": [
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:л/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "id": 31,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/flow_l_min"
+            }
+          ],
+          "title": "Насос — Расход жидкости",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "id": 32,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/outlet_pressure_bar"
+            }
+          ],
+          "title": "Насос — Давление на выходе",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "id": 33,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/motor_temp_c"
+            }
+          ],
+          "title": "Насос — Температура двигателя",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "id": 34,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/inlet_pressure_bar"
+            }
+          ],
+          "title": "Насос — Давление на входе",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:об/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 35,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/impeller_speed_rpm"
+            }
+          ],
+          "title": "Насос — Скорость крыльчатки",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 36,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/power_kw"
+            }
+          ],
+          "title": "Насос — Мощность",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 37,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/fluid_temp_c"
+            }
+          ],
+          "title": "Насос — Температура жидкости",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:мм/с",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 38,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/2/vibration_mm_s"
+            }
+          ],
+          "title": "Насос — Виброскорость",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Насос",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 42
+      },
+      "id": 48,
+      "panels": [
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "id": 49,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/discharge_pressure_bar"
+            }
+          ],
+          "title": "Компрессор — Давление нагнетания",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:м³/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "id": 50,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/airflow_m3_min"
+            }
+          ],
+          "title": "Компрессор — Расход воздуха",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "id": 51,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/discharge_temp_c"
+            }
+          ],
+          "title": "Компрессор — Температура нагнетания",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "id": 52,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/intake_temp_c"
+            }
+          ],
+          "title": "Компрессор — Температура на входе",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:об/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 53,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/shaft_speed_rpm"
+            }
+          ],
+          "title": "Компрессор — Скорость вала",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 54,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/oil_pressure_bar"
+            }
+          ],
+          "title": "Компрессор — Давление масла",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 55,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/power_kw"
+            }
+          ],
+          "title": "Компрессор — Мощность",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:мм/с",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 56,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/vibration_mm_s"
+            }
+          ],
+          "title": "Компрессор — Виброскорость",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 32
+          },
+          "id": 57,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/3/dew_point_c"
+            }
+          ],
+          "title": "Компрессор — Точка росы",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Компрессор",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 43
+      },
+      "id": 66,
+      "panels": [
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "id": 67,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/chamber_temp_c"
+            }
+          ],
+          "title": "Печь — Температура камеры",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "id": 68,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/heater_power_kw"
+            }
+          ],
+          "title": "Печь — Мощность нагревателя",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "id": 69,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/exhaust_temp_c"
+            }
+          ],
+          "title": "Печь — Температура выхлопа",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "id": 70,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/wall_temp_c"
+            }
+          ],
+          "title": "Печь — Температура стенки",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:об/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 71,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/fan_speed_rpm"
+            }
+          ],
+          "title": "Печь — Скорость вентилятора",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:м³/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 72,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/airflow_m3_min"
+            }
+          ],
+          "title": "Печь — Расход воздуха",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:%",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 73,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/oxygen_pct"
+            }
+          ],
+          "title": "Печь — Доля кислорода",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 74,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/4/door_surface_temp_c"
+            }
+          ],
+          "title": "Печь — Температура дверцы",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Печь",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      },
+      "id": 84,
+      "panels": [
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:м/с",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "id": 85,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/belt_speed_m_s"
+            }
+          ],
+          "title": "Конвейер — Скорость ленты",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кг",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "id": 86,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/payload_kg"
+            }
+          ],
+          "title": "Конвейер — Масса груза",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "id": 87,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/drive_temp_c"
+            }
+          ],
+          "title": "Конвейер — Температура привода",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:Н",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "id": 88,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/belt_tension_n"
+            }
+          ],
+          "title": "Конвейер — Натяжение ленты",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:Н·м",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 89,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/drive_torque_nm"
+            }
+          ],
+          "title": "Конвейер — Крутящий момент привода",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 90,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/drive_power_kw"
+            }
+          ],
+          "title": "Конвейер — Мощность привода",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:мм/с",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 91,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/roller_vibration_mm_s"
+            }
+          ],
+          "title": "Конвейер — Вибрация ролика",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:мм",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 92,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/tracking_offset_mm"
+            }
+          ],
+          "title": "Конвейер — Смещение ленты",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кг/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 32
+          },
+          "id": 93,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/5/throughput_kg_min"
+            }
+          ],
+          "title": "Конвейер — Производительность",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Конвейер",
+      "type": "row"
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 45
+      },
+      "id": 102,
+      "panels": [
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 0
+          },
+          "id": 103,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/supply_temp_c"
+            }
+          ],
+          "title": "Чиллер — Температура подачи",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:°C",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 0
+          },
+          "id": 104,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/return_temp_c"
+            }
+          ],
+          "title": "Чиллер — Температура обратки",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:л/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 8
+          },
+          "id": 105,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/coolant_flow_l_min"
+            }
+          ],
+          "title": "Чиллер — Расход теплоносителя",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 8
+          },
+          "id": 106,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/evaporator_pressure_bar"
+            }
+          ],
+          "title": "Чиллер — Давление испарения",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:бар",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 16
+          },
+          "id": 107,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/condenser_pressure_bar"
+            }
+          ],
+          "title": "Чиллер — Давление конденсации",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:об/мин",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 16
+          },
+          "id": 108,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/fan_speed_rpm"
+            }
+          ],
+          "title": "Чиллер — Скорость вентилятора",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 24
+          },
+          "id": 109,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/cooling_capacity_kw"
+            }
+          ],
+          "title": "Чиллер — Холодопроизводительность",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "grafana-mqtt-datasource",
+            "uid": "mqtt-local"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "suffix:кВт",
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 1
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Эталон"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "fill": "dash",
+                      "dash": [
+                        10,
+                        10
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 24
+          },
+          "id": 110,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "grafana-mqtt-datasource",
+                "uid": "mqtt-local"
+              },
+              "topic": "telemetry/6/power_kw"
+            }
+          ],
+          "title": "Чиллер — Мощность",
+          "type": "timeseries",
+          "transformations": [
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "point",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "extractFields",
+              "options": {
+                "source": "readings",
+                "format": "json",
+                "replace": false
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "machine_id": true,
+                  "field": true,
+                  "point": true,
+                  "readings": true,
+                  "events": true,
+                  "t": true
+                },
+                "indexByName": {},
+                "renameByName": {
+                  "ref": "Эталон"
+                }
+              }
+            },
+            {
+              "id": "renameByRegex",
+              "options": {
+                "regex": "^(\\d+)$",
+                "renamePattern": "Наблюдатель $1"
+              }
+            }
+          ]
+        }
+      ],
+      "title": "Чиллер",
+      "type": "row"
+    }
+  ],
+  "refresh": "1s",
+  "schemaVersion": 39,
+  "tags": [
+    "telemetry",
+    "mqtt"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Telemetry live",
+  "uid": "telemetry-live",
+  "version": 1,
+  "weekStart": ""
+}
