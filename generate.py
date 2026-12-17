@@ -82,6 +82,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--batch-size", type=int, default=PART_STEPS,
+                        help="simulation steps per CSV partition (default: %(default)s)")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--steps", type=int)
     mode.add_argument("--target-bytes", type=int)
@@ -89,6 +91,8 @@ def main():
     limit = args.steps if args.steps is not None else args.target_bytes
     if limit <= 0:
         parser.error("the requested limit must be positive")
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
     if args.output.exists():
         parser.error("output directory already exists")
     args.output.mkdir(parents=True)
@@ -102,7 +106,7 @@ def main():
     size = sum(path.stat().st_size for path in args.output.glob("*.csv"))
     step = part = anomalous = 0
     while True:
-        count = PART_STEPS if args.steps is None else min(PART_STEPS, args.steps - step)
+        count = args.batch_size if args.steps is None else min(args.batch_size, args.steps - step)
         part_size, part_anomalies = write_partition(args.output, part, step, count, masks, rng)
         size += part_size
         anomalous += part_anomalies

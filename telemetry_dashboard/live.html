@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live телеметрия</title>
+  <link rel="stylesheet" href="/live.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="header-inner"><div class="eyebrow">МОНИТОРИНГ ОБОРУДОВАНИЯ</div>
+      <h1>Поток телеметрии</h1><p>Синтетические измерения · обновление через MQTT</p></div>
+  </header>
+  <main>
+    <section class="card controls">
+      <label>Оборудование <select id="machine"></select></label>
+      <label>Параметр <select id="field"></select></label>
+      <div class="actions"><button id="start" class="primary">Запустить поток</button>
+        <button id="stop" disabled>Остановить</button></div>
+      <span id="connection" class="connection idle" role="status"><i></i>Остановлено</span>
+    </section>
+    <section class="card graph-card">
+      <div class="graph-heading"><div><div class="eyebrow dark">ТЕКУЩИЙ ПОТОК</div>
+        <h2 id="chart-title">Выберите параметр</h2></div><span id="unit" class="unit"></span></div>
+      <canvas id="chart" aria-label="График телеметрии"></canvas>
+      <div class="graph-footer"><div id="legend" class="legend"></div>
+        <span id="clock" class="clock">Ожидание запуска</span></div>
+    </section>
+    <section class="card events-card"><div class="events-heading"><h2>Последние события</h2>
+      <span id="event-count" class="count">0</span></div>
+      <ol id="events"><li class="empty">События появятся при поступлении данных</li></ol></section>
+  </main>
+  <script>window.REPLAY_ORIGIN = Number("__ORIGIN__");</script>
+  <script src="/live.js"></script>
+</body>
+</html>

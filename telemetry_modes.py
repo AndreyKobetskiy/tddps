@@ -7,7 +7,7 @@ from contextlib import ExitStack
 from pathlib import Path
 from statistics import median
 
-from detect import CurrentHistory
+from detect import CurrentHistory, THRESHOLD
 from equipment import EQUIPMENT, lathe_current
 
 
@@ -81,7 +81,7 @@ def reference_state(spec, machine_id, step):
     return values, modes[mode_index]
 
 
-def generate(root, steps, seed):
+def generate(root, steps, seed, batch_size=PART_STEPS):
     root.mkdir(parents=True)
     layout_rng = random.Random(seed)
     measurement_rng = random.Random(seed + 1)
@@ -112,7 +112,7 @@ def generate(root, steps, seed):
             layouts.append((machine_id, spec, assignments))
 
     anomaly_count = 0
-    for part_no, start in enumerate(range(0, steps, PART_STEPS)):
+    for part_no, start in enumerate(range(0, steps, batch_size)):
         filename = f"part-{part_no:05d}.csv"
         for machine_id, spec, assignments in layouts:
             mode_field, modes, _ = MODES[spec.kind]
@@ -126,7 +126,7 @@ def generate(root, steps, seed):
                         ("observer_id", "timestamp_ms", "field", "delta", "before", "after"),
                     ))
                 ]
-                for step in range(start, min(start + PART_STEPS, steps)):
+                for step in range(start, min(start + batch_size, steps)):
                     timestamp = EPOCH_MS + 100 * step
                     values, mode = reference_state(spec, machine_id, step)
                     truth.writerow((
@@ -172,12 +172,9 @@ def event_key(row):
     return int(row["observer_id"]), int(row["timestamp_ms"]), row["field"]
 
 
-def analyze(spec, batches, truth, labels):
-    """Возвращает найденные тройки (наблюдатель, время, поле)."""
+def detect_events(spec, batches, histories):
     mode_field, modes, signal = MODES[spec.kind]
     signal_index = spec.fields.index(signal)
-    histories = defaultdict(CurrentHistory)
-    predictions = set()
 
     for timestamp, rows in sorted(batches.items()):
         common = spec.fields[:3]
@@ -192,20 +189,25 @@ def analyze(spec, batches, truth, labels):
                 score = abs(float(row[field]) - centers[field]) / (
                     math.sqrt(2) * spec.noise[i]
                 )
-                if score > 5:
-                    predictions.add((observer, timestamp, field))
+                if score > THRESHOLD:
+                    yield (observer, timestamp, field), score, "peer_median"
 
             if spec.kind == "lathe" and row["current_a"]:
                 expected = lathe_current(centers["load_pct"])
                 residual = float(row["current_a"]) - expected
-                if histories[observer].score(timestamp, residual) > 5:
-                    predictions.add((observer, timestamp, "current_a"))
+                score = histories[observer].score(timestamp, residual)
+                if score > THRESHOLD:
+                    yield (observer, timestamp, "current_a"), score, "load_residual"
 
             reported_mode = row[mode_field]
             if reported_mode and reported_mode != expected_mode:
-                predictions.add((observer, timestamp, mode_field))
+                yield (observer, timestamp, mode_field), None, "mode_mismatch"
 
-    return predictions
+
+def analyze(spec, batches, truth, labels):
+    """Возвращает найденные тройки (наблюдатель, время, поле)."""
+    histories = defaultdict(CurrentHistory)
+    return {key for key, _, _ in detect_events(spec, batches, histories)}
 
 
 def visualize(root, output, parts, stride):
@@ -338,6 +340,8 @@ def main():
     generation.add_argument("--output", type=Path, required=True)
     generation.add_argument("--steps", type=int, default=1000)
     generation.add_argument("--seed", type=int, default=42)
+    generation.add_argument("--batch-size", type=int, default=PART_STEPS,
+                            help="Число шагов на партицию (по умолчанию %(default)s)")
 
     plotting = sub.add_parser("plot")
     plotting.add_argument("dataset", type=Path)
@@ -347,9 +351,11 @@ def main():
 
     args = parser.parse_args()
     if args.command == "generate":
+        if args.batch_size < 1:
+            parser.error("--batch-size должен быть положительным")
         if args.steps < 1 or args.output.exists():
             parser.error("Нужно положительное число шагов и новая папка для датасета.")
-        generate(args.output, args.steps, args.seed)
+        generate(args.output, args.steps, args.seed, args.batch_size)
     else:
         if args.parts < 1 or args.stride < 1:
             parser.error("--parts и --stride должны быть положительными.")
