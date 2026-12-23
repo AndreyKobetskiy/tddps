@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Эталонный центробежный насос</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="importmap">
+    {"imports": {"three": "/static/vendor/build/three.module.min.js"}}
+  </script>
+  <script type="module" src="/static/dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <div>
+        <p class="descriptor">FDA Benchmark Pump</p>
+        <h1>Центробежный насос</h1>
+      </div>
+      <span id="connection" class="connection" role="status">Подключение к модели…</span>
+    </header>
+
+    <div class="workspace">
+      <section class="viewer" aria-label="Трёхмерная модель насоса">
+        <div class="viewer-header">
+          <h2>3D-модель</h2>
+          <label class="glass"><input id="glass" type="checkbox" checked> Прозрачный корпус</label>
+        </div>
+        <div id="viewport"><span id="scene-status" role="status">Загрузка геометрии…</span></div>
+        <div class="viewer-footer">
+          <p>Поверните модель мышью. Наведите курсор на узел для просмотра метрик.</p>
+          <div class="parts" aria-label="Узлы насоса">
+            <button type="button" data-part="inlet">Вход</button>
+            <button type="button" data-part="housing">Корпус</button>
+            <button type="button" data-part="rotor" aria-pressed="true">Ротор</button>
+            <button type="button" data-part="outlet">Выход</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="side">
+        <section class="card inspector" aria-labelledby="part-title">
+          <h2 id="part-title">Ротор</h2>
+          <p id="fault-status" class="fault-status" hidden></p>
+          <dl id="metrics"></dl>
+        </section>
+        <section class="card controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">Управление</h2>
+          <button id="demo" class="demo-button" type="button" disabled>Запустить автоцикл</button>
+          <div id="demo-state" class="demo-state" hidden>
+            <p id="demo-phase" role="status"></p>
+            <progress id="demo-progress" aria-label="Ход текущей фазы"></progress>
+          </div>
+          <div class="slider">
+            <label for="speed">Заданные обороты</label><output id="speed-value" for="speed"></output>
+            <input id="speed" type="range" min="0" max="3500" value="3500" step="50">
+          </div>
+          <div class="slider">
+            <label for="valve">Открытие клапана</label><output id="valve-value" for="valve"></output>
+            <input id="valve" type="range" min="20" max="100" value="80" step="1">
+          </div>
+          <div class="actions">
+            <button id="power" class="primary" type="button" disabled>Запустить</button>
+            <button id="throttle" type="button" disabled>Прикрыть клапан</button>
+            <button id="damage" type="button" disabled>Вызвать поломку</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="history" aria-labelledby="history-title">
+      <div class="section-heading">
+        <h2 id="history-title">Переходный процесс</h2>
+        <span>Последние 20 модельных секунд</span>
+      </div>
+      <div class="charts">
+        <figure class="card"><figcaption>Обороты <span>об/мин</span></figcaption><canvas data-series="rpm" aria-label="История оборотов"></canvas></figure>
+        <figure class="card"><figcaption>Расход <span>л/мин</span></figcaption><canvas data-series="flow_lpm" aria-label="История расхода"></canvas></figure>
+        <figure class="card"><figcaption>Перепад давления <span>кПа</span></figcaption><canvas data-series="delta_kpa" aria-label="История перепада давления"></canvas></figure>
+      </div>
+    </section>
+
+    <section class="card reference" aria-labelledby="reference-title">
+      <h2 id="reference-title">Сравнение с экспериментом</h2>
+      <p>Точки при 3 500 об/мин задают характеристику. Точка при 2 500 об/мин проверяет пересчёт на другую скорость.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Точка</th><th>об/мин</th><th>Расход, л/мин</th><th>Опыт, мм рт. ст.</th><th>Расчёт, мм рт. ст.</th><th>Отклонение</th></tr></thead>
+          <tbody id="reference-points"></tbody>
+        </table>
+      </div>
+      <p><a href="https://doi.org/10.3389/fphys.2023.1287207" rel="noreferrer">Источник измерений, таблица 5</a></p>
+    </section>
+  </main>
+</body>
+</html>
