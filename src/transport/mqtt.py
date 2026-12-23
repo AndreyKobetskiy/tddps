@@ -55,10 +55,11 @@ class MQTTStream:
     def _collect(self, mid, fields, field, point):
         # Publish a coherent tick, never a mix of fields from two diagnoses.
         tick, batch = self.pending.get(mid, (None, {}))
-        if tick != point["t"]:
+        identity = point.get("run_id"), point["t"]
+        if tick != identity:
             batch = {}
         batch[field] = point
-        self.pending[mid] = point["t"], batch
+        self.pending[mid] = identity, batch
         if len(batch) != len(fields):
             return
         alarms = []

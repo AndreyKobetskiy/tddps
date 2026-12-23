@@ -37,3 +37,31 @@ class RandomSchedule:
             if step - start >= DURATION:
                 del self.active[mid]
         return self.active
+
+
+class ExperimentSchedule:
+    """Ten consecutive blocks with two waves per block."""
+    profiles = {
+        "lathe": ("motor_overheating", "bearing_wear"),
+        "pump": ("cavitation", "clogged_filter"),
+        "compressor": ("compressor_overheating", "air_leak"),
+        "furnace": ("heater_failure", "insulation_loss"),
+        "conveyor": ("roller_jam", "belt_drift"),
+        "chiller": ("refrigerant_leak", "fan_failure"),
+    }
+    blocks = 10
+    block_steps = 2000
+    steps = blocks * block_steps
+
+    def __init__(self, machines):
+        self.plan = [
+            (block * self.block_steps + 100 + 20 * (m["id"] - 1) + 900 * wave,
+             m["id"], self.profiles[m["kind"]][wave])
+            for block in range(self.blocks)
+            for wave in range(2)
+            for m in machines
+        ]
+
+    def advance(self, step):
+        return {mid: (code, start) for start, mid, code in self.plan
+                if start <= step < start + DURATION}

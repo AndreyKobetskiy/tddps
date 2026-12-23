@@ -2,11 +2,8 @@
 import random
 from datetime import datetime, timezone
 
-from src.simulation.schedule import RandomSchedule
-from src.detection.diagnosis import Classifier
-from src.detection.detection import OnlineDetector
+from src.simulation.schedule import ExperimentSchedule, RandomSchedule
 from src.simulation.accidents import apply_fault, DURATION
-from src.detection.twin import attach_current_twin
 from src.models.equipment import EQUIPMENT
 from src.models.metadata import FIELD_NAMES, NAMES, UNITS
 from src.simulation.telemetry_modes import MODES, observer_masks, reference_state
@@ -38,14 +35,14 @@ def catalog(seed=42):
     return machines
 
 
-def iter_ticks(seed=42, start_step=0, *, scenario=None, delay=100, repeat=False,
+def iter_measurements(seed=42, start_step=0, *, scenario=None, delay=100, repeat=False,
                error_rate=.07, only_machine=None, accident_interval=(150, 450)):
-    """Yield all machines' field frames for each synthetic 100 ms tick."""
+    """Yield all machines' measurements and separate evaluation data for each synthetic 100 ms tick."""
     machines = catalog(seed)
     schedule = (RandomSchedule(machines, seed, delay, accident_interval)
                 if scenario == "random" else None)
-    detector = OnlineDetector()
-    classifiers = {machine["id"]: Classifier() for machine in machines}
+    if scenario == "full_experiment":
+        schedule = ExperimentSchedule(machines)
     rng = random.Random(seed + 1)
     step = start_step
     while True:
@@ -103,24 +100,24 @@ def iter_ticks(seed=42, start_step=0, *, scenario=None, delay=100, repeat=False,
             # Filter only after sampling to preserve the shared random sequence.
             if only_machine is not None and machine["id"] != only_machine:
                 continue
-            predictions = detector.predict(spec, timestamp, readings_by_field)
-            diagnosis = classifiers[machine["id"]].predict(spec.kind, readings_by_field, predictions)
             reference = dict(zip(spec.fields, values, strict=True))
             reference[mode_field] = mode
-            for field, readings in readings_by_field.items():
-                point = {"t": timestamp, "ref": reference[field],
-                         "readings": readings, "events": events_by_field[field]}
-                if predictions[field]:
-                    point["predictions"] = predictions[field]
-                if diagnosis:
-                    point["diagnosis"] = diagnosis
-                if incident:
-                    point["incident"] = incident
-                if field == "current_a":
-                    attach_current_twin(machine["kind"], readings_by_field["load_pct"], point)
-                frames.append({
-                    "machine_id": machine["id"], "field": field,
-                    "point": point,
-                })
+            truth = dict(reference=reference, events=events_by_field, incident=incident)
+            frames.append((machine["id"], readings_by_field, truth))
         yield timestamp, frames
         step += 1
+
+
+def iter_ticks(*args, **kwargs):
+    """Local adapter for experiments using the same analysis as MQTT."""
+    from src.detection.pipeline import Analyzer, display_frames
+
+    analyzers = {}
+    for timestamp, measurements in iter_measurements(*args, **kwargs):
+        frames = []
+        for mid, readings, truth in measurements:
+            if mid not in analyzers:
+                analyzers[mid] = Analyzer(mid)
+            analysis = analyzers[mid].predict(timestamp, readings)
+            frames.extend(display_frames(mid, timestamp, analysis, truth))
+        yield timestamp, frames

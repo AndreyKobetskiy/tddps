@@ -2,8 +2,9 @@ PYTHON ?= python3
 export PYTHON
 ARGS ?= --scenario random --delay 10 --accident-interval 15 45 --clean
 TDDPS_MQTT_PORT ?= 1883
+SPEED ?= 4
 
-.PHONY: help install up down run web simulate test smoke grafana-check dashboard
+.PHONY: help install up down run web simulate test smoke grafana-check dashboard experiment
 help:
 	@echo 'install  up  down  run  web  simulate  test  smoke  grafana-check  dashboard'
 
@@ -36,3 +37,8 @@ grafana-check:
 
 dashboard:
 	$(PYTHON) -m scripts.make_grafana_dashboard
+
+experiment:
+	docker compose up -d --build --wait
+	docker compose build source
+	docker compose run --rm -T --no-deps --entrypoint python source -u -m scripts.full_experiment --speed $(SPEED)

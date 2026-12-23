@@ -24,6 +24,52 @@ services:
       timeout: 3s
       retries: 30
 
+  detector: &worker
+    build:
+      context: .
+      dockerfile: config/postgres/archive.Dockerfile
+    command: [python, -u, -m, scripts.pipeline, detector]
+    environment:
+      TDDPS_MQTT_HOST: mqtt
+    depends_on: [mqtt]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, test, -f, /tmp/pipeline-ready]
+      interval: 2s
+      retries: 20
+
+  assembler:
+    <<: *worker
+    command: [python, -u, -m, scripts.pipeline, assembler]
+
+  datasets:
+    image: postgres:17
+    environment:
+      PGPASSWORD: ${TDDPS_POSTGRES_PASSWORD:-tddps-local-admin}
+      TDDPS_DATASET_PASSWORD: ${TDDPS_DATASET_PASSWORD:-tddps-local-dataset}
+    volumes:
+      - ./config/postgres/datasets.sql:/datasets.sql:ro
+    command: [psql, -v, ON_ERROR_STOP=1, -h, postgres, -U, postgres, -d, tddps, -f, /datasets.sql]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  source:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: config/postgres/archive.Dockerfile
+    entrypoint: [python, -u, -m, scripts.mqtt_simulate]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: tddps
+      PGUSER: tddps_dataset
+      PGPASSWORD: ${TDDPS_DATASET_PASSWORD:-tddps-local-dataset}
+      TDDPS_MQTT_HOST: mqtt
+    depends_on:
+      datasets:
+        condition: service_completed_successfully
+
   archive:
     build:
       context: .
@@ -37,6 +83,8 @@ services:
       TDDPS_ARCHIVE_BATCH_SIZE: ${TDDPS_ARCHIVE_BATCH_SIZE:-500}
       TDDPS_ARCHIVE_FLUSH_SECONDS: ${TDDPS_ARCHIVE_FLUSH_SECONDS:-1}
     depends_on:
+      datasets:
+        condition: service_completed_successfully
       mqtt:
         condition: service_started
       postgres:
