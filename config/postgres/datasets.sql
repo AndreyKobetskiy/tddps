@@ -30,4 +30,47 @@ CREATE TABLE IF NOT EXISTS truth.samples (
 GRANT USAGE ON SCHEMA raw, truth TO tddps_dataset;
 GRANT SELECT, INSERT ON raw.datasets, raw.samples, truth.samples TO tddps_dataset;
 GRANT SELECT ON public.telemetry TO tddps_dataset;
+ALTER TABLE raw.datasets ADD COLUMN IF NOT EXISTS ready boolean NOT NULL DEFAULT true;
+ALTER TABLE raw.datasets ADD COLUMN IF NOT EXISTS payload_bytes bigint;
+GRANT UPDATE (ready, steps, payload_bytes) ON raw.datasets TO tddps_dataset;
+
+CREATE SCHEMA IF NOT EXISTS benchmark;
+CREATE TABLE IF NOT EXISTS benchmark.runs (
+    id uuid PRIMARY KEY,
+    dataset_id uuid REFERENCES raw.datasets,
+    phase text NOT NULL,
+    status text NOT NULL DEFAULT 'running',
+    started timestamptz NOT NULL DEFAULT clock_timestamp(),
+    finished timestamptz,
+    target_bytes bigint NOT NULL,
+    batch_size int NOT NULL,
+    workers int NOT NULL,
+    error text
+);
+CREATE TABLE IF NOT EXISTS benchmark.metrics (
+    run_id uuid REFERENCES benchmark.runs,
+    machine_id int NOT NULL,
+    end_seq int NOT NULL,
+    recorded timestamptz DEFAULT clock_timestamp(),
+    samples int NOT NULL,
+    bytes bigint NOT NULL,
+    cpu_s double precision NOT NULL,
+    peak_kib bigint NOT NULL,
+    alarms int NOT NULL,
+    diagnoses int NOT NULL,
+    PRIMARY KEY (run_id, machine_id, end_seq)
+);
+CREATE INDEX IF NOT EXISTS benchmark_time ON benchmark.metrics(run_id,recorded);
+CREATE TABLE IF NOT EXISTS benchmark.events (
+    run_id uuid REFERENCES benchmark.runs,
+    machine_id int NOT NULL,
+    seq int NOT NULL,
+    signals jsonb NOT NULL,
+    diagnosis text,
+    PRIMARY KEY (run_id, machine_id, seq)
+);
+GRANT USAGE ON SCHEMA benchmark TO tddps_dataset, tddps_grafana;
+GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA benchmark TO tddps_dataset;
+GRANT UPDATE ON benchmark.runs TO tddps_dataset;
+GRANT SELECT ON benchmark.runs, benchmark.metrics TO tddps_grafana;
 COMMIT;

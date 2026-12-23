@@ -9,7 +9,7 @@ Python загружает модули из пакетов `src` и `scripts`.
 Шаблоны лежат в `src/dashboard/templates/`, стили и скрипты — в
 `src/dashboard/static/`. Адреса в браузере сохраняются.
 Команда `make dashboard` пересобирает только потоковую панель `telemetry.json`.
-Grafana загружает [telemetry.json](../config/grafana/provisioning/dashboards/telemetry.json)
+Grafana загружает [telemetry.json](../config/grafana/provisioning/dashboards/telemetry.json), [performance.json](../config/grafana/provisioning/dashboards/performance.json)
 и [incidents.json](../config/grafana/provisioning/dashboards/incidents.json).
 Docker Compose подключает [provisioning](../config/grafana/provisioning)
 и [mosquitto.conf](../config/mosquitto/mosquitto.conf) только для чтения.
@@ -30,6 +30,9 @@ flowchart LR
   SIM --> BATCH["src.simulation.datasets"]
   BATCH --> DB
   DB -->|replay| SIMPUB
+  DB -->|raw.samples| WORKERS["scripts.benchmark · 1–6 процессов Analyzer"]
+  WORKERS --> METRICS["PostgreSQL · benchmark.events и metrics"]
+  METRICS --> PERF["Grafana · Производительность системы"]
   SIMPUB -->|raw| DETECT["MQTT → detector · правила и классификатор"]
   DETECT -->|processed| JOIN["MQTT → assembler"]
   SIMPUB -->|truth| JOIN
@@ -200,3 +203,14 @@ SELECT count(*) AS differences FROM (
   HAVING count(*) <> 2 OR count(DISTINCT (point - 'run_id')) <> 1
 ) AS comparison;
 ```
+
+
+## Пакетная диагностика
+
+[Методика и команды](BENCHMARK.md). В обоих путях используется
+`src.detection.pipeline.Analyzer`. Для больших объёмов `scripts.benchmark`
+читает только показания из `raw.samples`, сортирует их по шагу внутри каждого
+объекта и записывает смену диагностического состояния в `benchmark.events`.
+Генератор больших наборов фиксирует каждый пакет отдельно. Запись
+`raw.datasets.ready=false` блокирует воспроизведение незавершённого набора.
+Старый режим `--generate STEPS` по-прежнему использует одну транзакцию.

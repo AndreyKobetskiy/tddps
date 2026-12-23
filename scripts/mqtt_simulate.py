@@ -6,6 +6,7 @@ import os
 import time
 from collections import deque
 from contextlib import closing
+from itertools import islice
 from decimal import Decimal, InvalidOperation
 from uuid import UUID, uuid4
 
@@ -46,7 +47,10 @@ def main():
     modes.add_argument("--list-datasets", action="store_true")
     parser.add_argument("--batch-size", type=int, default=100)
     pace.add_argument("--speed", type=float, help="Множитель скорости модельного времени")
+    parser.add_argument("--limit-steps", type=int, help="Воспроизвести первые N шагов")
     args = parser.parse_args()
+    if args.limit_steps is not None and (not args.replay or args.limit_steps < 1):
+        parser.error("--limit-steps требует --replay и положительного числа шагов")
     if args.batch_size < 1 or (args.generate is not None and args.generate < 1):
         parser.error("Размер пакета и число шагов должны быть положительными")
     if args.speed is not None:
@@ -87,7 +91,7 @@ def main():
                         print(*row)
             else:
                 source = replay(db, str(args.replay), args.batch_size)
-                stream(args, source, str(args.replay))
+                stream(args, islice(source, args.limit_steps), str(args.replay))
     else:
         stream(args, iter_measurements(**parameters), None)
 

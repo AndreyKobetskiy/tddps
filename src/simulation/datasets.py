@@ -29,10 +29,10 @@ def generate(db, steps, parameters, batch_size):
 
 def replay(db, dataset, batch_size):
     with db.cursor() as cursor:
-        cursor.execute("SELECT steps FROM raw.datasets WHERE dataset_id=%s", (dataset,))
+        cursor.execute("SELECT steps FROM raw.datasets WHERE dataset_id=%s AND ready", (dataset,))
         row = cursor.fetchone()
         if not row:
-            raise ValueError(f"Датасет {dataset} не найден")
+            raise ValueError(f"Датасет {dataset} не найден или не готов")
         steps, = row
     for start in range(0, steps, batch_size):
         end = min(steps, start + batch_size)
