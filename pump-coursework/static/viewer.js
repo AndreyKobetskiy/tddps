@@ -8,7 +8,44 @@ const MATERIALS = {
   housing: 0x57b8b2, rotor: 0xe9aa50, highlight: 0xcdf9ed,
 };
 
-export async function createViewer(container, selectPart) {
+const OUTLET_X = 0.43, INLET_Z = 0.33;
+function shellRegion(point) {
+  if (point.x > OUTLET_X) return "outlet";
+  if (point.z > INLET_Z) return "inlet";
+  return "housing";
+}
+
+// The long pipe faces span multiple sensor regions. Classify each fragment
+// using the same boundaries as picking, without changing the CAD geometry.
+function liveColors(shellMaterial, rotorMaterial) {
+  const palette = [0x8296a3, 0x28c7a2, 0xff961f, 0xff2446].map(hex => new THREE.Color(hex));
+  const colors = {inlet: new THREE.Color(), outlet: new THREE.Color()};
+  shellMaterial.opacity = .38;
+  shellMaterial.onBeforeCompile = shader => {
+    shader.uniforms.inletColor = {value: colors.inlet};
+    shader.uniforms.outletColor = {value: colors.outlet};
+    shader.vertexShader = "varying vec3 cadPosition;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\n cadPosition = position;");
+    shader.fragmentShader = `
+      varying vec3 cadPosition;
+      uniform vec3 inletColor, outletColor;
+    ` + shader.fragmentShader.replace("#include <color_fragment>", `
+      #include <color_fragment>
+      if (cadPosition.x > ${OUTLET_X}) diffuseColor = vec4(outletColor, 0.95);
+      else if (cadPosition.z > ${INLET_Z}) diffuseColor = vec4(inletColor, 0.95);
+    `);
+  };
+  return levels => {
+    colors.inlet.copy(palette[levels.inlet]);
+    colors.outlet.copy(palette[levels.outlet]);
+    shellMaterial.color.copy(palette[levels.housing]);
+    rotorMaterial.color.copy(palette[levels.rotor]);
+    rotorMaterial.emissive.copy(rotorMaterial.color);
+    rotorMaterial.emissiveIntensity = levels.rotor >= 2 ? .7 : .12;
+  };
+}
+
+export async function createViewer(container, selectPart, {live = false} = {}) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(36, 1, 0.02, 30);
   const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
@@ -42,10 +79,9 @@ export async function createViewer(container, selectPart) {
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
   }
-  new ResizeObserver(resize).observe(container);
-  resize();
 
-  const gltf = await new GLTFLoader().loadAsync("/static/pump.glb");
+  const gltf = await new GLTFLoader().loadAsync(new URL("./pump.glb", import.meta.url).href)
+    .catch(error => { controls.dispose(); renderer.dispose(); throw error; });
   const housing = gltf.scene.getObjectByName("housing");
   const rotor = gltf.scene.getObjectByName("rotor");
   if (!housing || !rotor) throw new Error("Missing CAD components");
@@ -72,6 +108,8 @@ export async function createViewer(container, selectPart) {
   }
   scene.add(gltf.scene);
 
+  const colorParts = live ? liveColors(shellMaterial, rotorMaterial) : null;
+  new ResizeObserver(() => { if (container.clientWidth) resize(); }).observe(container);
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let glass = true;
@@ -98,34 +136,53 @@ export async function createViewer(container, selectPart) {
     const hit = glass ? hits.find(item => item.object.userData.part === "rotor") || hits[0] : hits[0];
     renderer.domElement.style.cursor = hit ? "crosshair" : "grab";
     if (!hit) {
+      if (live && hovered) selectPart(null);
       hovered = null;
       return;
     }
-    let part = hit.object.userData.part;
-    if (part === "housing") {
-      if (hit.point.x > .43) part = "outlet";
-      else if (hit.point.z > .33) part = "inlet";
-    }
-    if (part !== hovered) {
+    const part = hit.object.userData.part === "housing" ? shellRegion(hit.point) : "rotor";
+    if (part !== hovered || (live && event.type === "click")) {
       hovered = part;
-      selectPart(part);
+      selectPart(part, event.type === "click");
     }
   }
+  let start;
+  renderer.domElement.addEventListener("pointerdown", e => { start = [e.clientX,e.clientY]; });
   renderer.domElement.addEventListener("pointermove", pick);
-  renderer.domElement.addEventListener("click", pick);
-  renderer.domElement.addEventListener("pointerleave", () => { hovered = null; });
+  renderer.domElement.addEventListener("click", e => {
+    if (!start || Math.hypot(e.clientX-start[0], e.clientY-start[1]) < 5) pick(e);
+  });
+  renderer.domElement.addEventListener("pointerleave", () => {
+    hovered = null;
+    if (live) selectPart(null);
+  });
 
   let previous = performance.now();
-  renderer.setAnimationLoop(now => {
+  function animate(now) {
     const dt = Math.min((now - previous) / 1000, .1);
     previous = now;
     // Slow the visible rotor animation to avoid aliasing at shaft speed.
     rotor.rotation.z += rpm * Math.PI / (30 * 40) * dt;
     controls.update();
     renderer.render(scene, camera);
-  });
+  }
+  function setVisible(visible) {
+    if (visible) {
+      resize();
+      previous = performance.now();
+    } else {
+      hovered = null;
+    }
+    renderer.setAnimationLoop(visible ? animate : null);
+  }
+  if (!live) setVisible(true);
 
   return {
+    setVisible,
+    telemetry(speed, levels) {
+      rpm = speed;
+      colorParts(levels);
+    },
     setState(speed, severity) {
       rpm = speed;
       damage = severity;

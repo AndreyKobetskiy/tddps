@@ -22,7 +22,9 @@ cleanup() {
     wait || true
 }
 trap cleanup EXIT
-trap 'exit 130' INT TERM
+# Ctrl+C is the normal way to finish an interactive demo.
+trap 'exit 0' INT
+trap 'exit 143' TERM
 "$python_bin" -m scripts.live_dashboard --simulate --port "${TDDPS_WEB_PORT:-8000}" &
 pids+=("$!")
 "$python_bin" -m scripts.mqtt_simulate --port "$port" "$@" &

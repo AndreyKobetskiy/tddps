@@ -161,6 +161,7 @@ const equipmentView = (() => {
         };
       }
     }
+    pumpView.mount(machine.kind, sensors, choose, show, hide);
     select(fieldSelect.value);
   }
   function update(id,point) {
@@ -190,6 +191,7 @@ const equipmentView = (() => {
         if (s.component) severity.set(s.component,Math.max(severity.get(s.component)||0,s.status));
       }
       for (const [part,level] of severity) part.box.dataset.status = level;
+      pumpView.refresh(selected);
       if (hover) describe();
     },150);
     window.addEventListener("scroll",hide,true);

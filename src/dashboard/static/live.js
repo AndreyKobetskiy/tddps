@@ -177,7 +177,11 @@ function start() {
     points.push(point); if (points.length > 300) points.shift(); draw();
     diagnosis.hidden = !point.diagnosis;
     if (point.diagnosis) {
-      const signs = point.diagnosis.evidence.map(s => (s[0] === "+" ? "↑ " : "↓ ") + s.slice(1));
+      const signs = point.diagnosis.evidence.map(code => {
+        const id = code.slice(1);
+        const field = Array.from(fieldSelect.options).find(option => option.value === id);
+        return (code[0] === "+" ? "↑ " : "↓ ") + (field?.text || id);
+      });
       diagnosis.textContent = `Вероятная причина · ${point.diagnosis.title} · ${signs.join(" · ")}`;
     }
     const incident = point.incident;
