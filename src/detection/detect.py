@@ -7,7 +7,7 @@ from math import hypot, sqrt
 from pathlib import Path
 from statistics import median
 
-from equipment import EQUIPMENT, lathe_current
+from src.models.equipment import EQUIPMENT, lathe_current
 
 LATHE = EQUIPMENT[0]
 COMMON = LATHE.fields[:3]

@@ -1,0 +1,24 @@
+services:
+  mqtt:
+    image: eclipse-mosquitto:2
+    ports:
+      - "127.0.0.1:${TDDPS_MQTT_PORT:-1883}:1883"
+      - "127.0.0.1:${TDDPS_WS_PORT:-9001}:9001"
+    volumes:
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "${TDDPS_GRAFANA_BIND:-3000}:3000"
+    environment:
+      - GF_INSTALL_PLUGINS=grafana-mqtt-datasource
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+    volumes:
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - mqtt
+
+volumes:
+  grafana-data:

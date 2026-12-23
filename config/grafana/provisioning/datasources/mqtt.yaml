@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: Mosquitto local
+    type: grafana-mqtt-datasource
+    access: proxy
+    uid: mqtt-local
+    isDefault: true
+    editable: false
+    jsonData:
+      uri: ws://mqtt:9001
+      clientId: grafana-dashboard
+      tlsAuth: false
+      tlsAuthWithCACert: false
+      tlsSkipVerify: false

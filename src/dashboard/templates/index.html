@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Телеметрия оборудования</title>
+  <style>/* STYLES */</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame heading">
+      <div>
+        <p class="project">Курсовой проект · Мониторинг оборудования</p>
+        <h1>Телеметрия оборудования</h1>
+        <p id="batch-nav" hidden><a href="../index.html">Все пакеты</a> <span></span></p>
+      </div>
+      <dl class="source" id="source"></dl>
+    </div>
+  </header>
+  <div class="frame layout">
+    <aside class="sidebar">
+      <h2>Оборудование</h2>
+      <nav id="machines" aria-label="Объекты оборудования"></nav>
+      <p class="muted" id="dataset-note"></p>
+    </aside>
+    <main>
+      <div class="asset">
+        <h2 id="asset-name"></h2>
+        <p id="asset-note" class="muted"></p>
+      </div>
+      <section id="overview" class="summary" aria-label="Сводка по объекту"></section>
+      <nav class="tabs" aria-label="Разделы отчёта">
+        <button type="button" data-tab="telemetry">Телеметрия</button>
+        <button type="button" data-tab="anomalies">Журнал аномалий</button>
+        <button type="button" data-tab="metrics">Качество детектора</button>
+      </nav>
+      <div id="view"></div>
+    </main>
+  </div>
+  <script type="application/json" id="report-data">/* DATA */</script>
+  <script>/* SCRIPT */</script>
+</body>
+</html>
