@@ -30,7 +30,12 @@ class LayoutTests(unittest.TestCase):
             self.assertIsNotNone(create_app(root/"demo"))
 
     def test_live_resources(self):
-        endpoints = {r.path: r.endpoint for r in create_app(simulate=True).routes}
+        routes = create_app(simulate=True).routes
+        endpoints = {r.path: r.endpoint for r in routes if hasattr(r, "endpoint")}
+        cad = next(r for r in routes if r.path == "/pump-cad")
+        for asset in ("pump.glb", "viewer.js", "vendor/build/three.module.min.js"):
+            self.assertTrue((Path(cad.app.directory) / asset).is_file())
+        self.assertIn('id="pump-views"', endpoints["/"]())
         self.assertIn("live.js", endpoints["/"]())
-        for path in ("/live.js", "/equipment.js", "/live.css"):
+        for path in ("/live.js", "/equipment.js", "/pump-view.js", "/live.css"):
             self.assertTrue(endpoints[path]().body, path)

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Центробежный насос</title>
+  <link rel="stylesheet" href="/static/pump.css">
+  <script defer src="/static/equipment.js"></script>
+  <script defer src="/static/pump.js"></script>
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <h1>Центробежный насос</h1>
+      <span id="connection" role="status">Подключение к модели…</span>
+    </header>
+
+    <div class="workspace">
+      <section class="schematic" aria-label="Схема центробежного насоса">
+        <div class="equipment">
+          <div id="illustration" aria-hidden="true"></div>
+          <button type="button" class="zone" data-part="inlet"
+                  style="--left:5%;--top:44%;--width:20%;--height:20%"><span>Вход</span></button>
+          <button type="button" class="zone" data-part="impeller"
+                  style="--left:25%;--top:25%;--width:20%;--height:58%"><span>Рабочее колесо</span></button>
+          <button type="button" class="zone" data-part="outlet"
+                  style="--left:35%;--top:7%;--width:19%;--height:20%"><span>Выход</span></button>
+          <button type="button" class="zone" data-part="motor"
+                  style="--left:61%;--top:32%;--width:30%;--height:44%"><span>Двигатель</span></button>
+        </div>
+        <p class="hint">Наведите курсор на узел или выберите его, чтобы увидеть текущие значения.</p>
+      </section>
+
+      <aside class="sidebar" aria-label="Параметры модели">
+        <section class="card inspector" aria-labelledby="part-title">
+          <h2 id="part-title">Рабочее колесо</h2>
+          <dl id="metrics"></dl>
+        </section>
+        <section class="card controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">Управление</h2>
+          <div class="slider">
+            <label for="speed">Заданные обороты</label>
+            <output id="speed-label" for="speed"></output>
+            <input id="speed" type="range" min="0" max="2900" step="50" value="2000">
+          </div>
+          <div class="slider">
+            <label for="resistance">Сопротивление контура</label>
+            <output id="resistance-label" for="resistance"></output>
+            <input id="resistance" type="range" min="0.5" max="4" step="0.1" value="1">
+          </div>
+          <button type="button" id="motor" disabled>Остановить насос</button>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

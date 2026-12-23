@@ -161,6 +161,7 @@ const equipmentView = (() => {
         };
       }
     }
+    pumpView.mount(machine.kind, sensors, choose, show, hide);
     select(fieldSelect.value);
   }
   function update(id,point) {
@@ -179,19 +180,22 @@ const equipmentView = (() => {
     s.status = evidence ? 3 : alarm ? 2 : 1;
     s.dirty = true;
   }
-  setInterval(()=>{
-    for (const s of sensors.values()) {
-      if (s.status && Date.now()-s.seen>4000) {s.samples=[]; paint(s,0);}
-      if (s.dirty) { paint(s,s.status); s.dirty=false; }
-    }
-    const severity = new Map();
-    for (const s of sensors.values()) {
-      if (s.component) severity.set(s.component,Math.max(severity.get(s.component)||0,s.status));
-    }
-    for (const [part,level] of severity) part.box.dataset.status = level;
-    if (hover) describe();
-  },150);
-  window.addEventListener("scroll",hide,true);
+  if (tip && list) {
+    setInterval(()=>{
+      for (const s of sensors.values()) {
+        if (s.status && Date.now()-s.seen>4000) {s.samples=[]; paint(s,0);}
+        if (s.dirty) { paint(s,s.status); s.dirty=false; }
+      }
+      const severity = new Map();
+      for (const s of sensors.values()) {
+        if (s.component) severity.set(s.component,Math.max(severity.get(s.component)||0,s.status));
+      }
+      for (const [part,level] of severity) part.box.dataset.status = level;
+      pumpView.refresh(selected);
+      if (hover) describe();
+    },150);
+    window.addEventListener("scroll",hide,true);
+  }
   function miniature(kind) {
     // Use flat fills so the overview does not depend on the selected SVG's IDs.
     return `<svg viewBox="0 0 700 365" aria-hidden="true"><g stroke="#284856" stroke-width="3">

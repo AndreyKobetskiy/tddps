@@ -6,7 +6,7 @@ pids=()
 cleanup() {
     for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
     wait || true
-    rm -f "$tmp/flat" "$tmp/live"
+    rm -f "$tmp/detector" "$tmp/assembler" "$tmp/flat" "$tmp/live"
     rmdir "$tmp"
 }
 trap cleanup EXIT
@@ -15,6 +15,12 @@ broker=$!
 pids+=("$broker")
 sleep 0.5
 kill -0 "$broker"
+for role in detector assembler; do
+    READY_FILE="$tmp/$role" TDDPS_MQTT_PORT=21883 "${PYTHON:-python3}" -m scripts.pipeline "$role" &
+    pids+=("$!")
+    for i in {1..50}; do test -f "$tmp/$role" && break; sleep .1; done
+    test -f "$tmp/$role"
+done
 TDDPS_MQTT_PORT=21883 "${PYTHON:-python3}" -m scripts.live_dashboard --simulate --port 18080 &
 server=$!
 pids+=("$server")

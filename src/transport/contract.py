@@ -24,7 +24,7 @@ def flatten_point(point):
     return payload
 
 
-def publish_frame(client, frame, *, run_id=None):
+def publish_frame(client, frame, *, run_id=None, wait=True):
     suffix = f"{frame['machine_id']}/{frame['field']}"
     if run_id is not None:
         frame = {**frame, "point": {**frame["point"], "run_id": run_id}}
@@ -33,6 +33,8 @@ def publish_frame(client, frame, *, run_id=None):
     for prefix, payload in messages:
         body = json.dumps(payload, separators=(",", ":"), allow_nan=False)
         pending.append(client.publish(f"{prefix}/{suffix}", body, qos=1))
+    if not wait:
+        return pending
     for info in pending:
         info.wait_for_publish()
 

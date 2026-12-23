@@ -11,6 +11,9 @@ class ProcessRules:
     def __init__(self):
         self.level = None
         self.changed = None
+        self.stopped_samples = 0
+        self.restart = False
+        self.restarted_at = None
         self.history = defaultdict(lambda: deque(maxlen=31))
         self.sums = defaultdict(lambda: (0., 0.))
         self.recovering = set()
@@ -18,7 +21,12 @@ class ProcessRules:
         self.streak = defaultdict(int)
 
     def predict(self, spec, timestamp, readings):
-        mode, modes, _ = MODES[spec.kind]
+        mode, modes, drive = MODES[spec.kind]
+        # Coolant still circulates while the refrigeration unit is stopped.
+        if spec.kind == "chiller":
+            drive = "fan_speed_rpm"
+        drive_noise = spec.noise[spec.fields.index(drive)]
+        stopped = abs(median(readings[drive].values())) <= 4 * drive_noise
         reports = list(readings[mode].values())
         # Keep the last agreed regime if the two observers disagree.
         if len(set(reports)) == 1:
@@ -27,9 +35,14 @@ class ProcessRules:
                 self.previous = self.level if self.level is not None else level
                 self.level = level
                 self.changed = timestamp
+                self.restart = self.stopped_samples >= 5
+        if self.stopped_samples >= 5 and not stopped:
+            self.restarted_at = timestamp
+        self.stopped_samples = self.stopped_samples + 1 if stopped else 0
         if self.level is None:
             return
         age = (timestamp - self.changed) / 1000
+        starting = self.restarted_at is not None and timestamp - self.restarted_at < 15000
         for field, base, gain, noise in zip(spec.fields, spec.base, spec.response, spec.noise):
             if field == "current_a":
                 base, gain = 2.5, 12.0  # nominal load = 100 * level
@@ -38,6 +51,11 @@ class ProcessRules:
             level = self.level
             if thermal and age < 12:
                 level = self.previous + (level - self.previous) * age / 12
+                if self.restart and gain:
+                    # On a measured restart the thermal response may lead the
+                    # nominal ramp. Keep both outer limits of the envelope.
+                    low, high = sorted((level, self.level))
+                    level = min(high, max(low, (value - base) / gain))
             # Model permits the two 3% oscillations in the nominal generator.
             residual = value - (base + gain * level)
             span = abs(gain)
@@ -60,7 +78,12 @@ class ProcessRules:
                 if thermal and age < 15:
                     limit += span * abs(self.level - self.previous) * 2.6 / 12
                 returning = abs(new_error) < abs(old_error) and abs(new_error) <= tolerance
-                if not returning:
+                if abs(residual) <= tolerance and abs(old_error) > tolerance:
+                    returning = True
+                # During restart a rapid ramp within the operating envelope
+                # is expected until the thermal transition leaves both windows.
+                startup_ramp = starting and abs(residual) <= tolerance
+                if not returning and not startup_ramp:
                     rate_score = abs(change) / limit
 
             # Two-sided CUSUM with clipped innovations to limit sensor spikes.
@@ -84,8 +107,11 @@ class ProcessRules:
                     history.clear()
                     history.append((value, residual))
             self.sums[field] = pos, neg
+            # Keep accumulated evidence until confirmed recovery, but do not
+            # report a historical excursion as a current in-band reading.
+            cusum = (pos if innovation > 1 else neg if innovation < -1 else 0.) / 12
             scores = (abs(value - center) / radius, rate_score,
-                      abs(residual) / tolerance, max(pos, neg) / 12)
+                      abs(residual) / tolerance, cusum)
             for method, score in zip(RULES, scores):
                 key = field, method
                 self.streak[key] = self.streak[key] + 1 if score > 1 else 0

@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, Response, StreamingResponse
 
 from src.dashboard.data import build_dataset
@@ -37,6 +38,15 @@ def create_app(dataset_path=None, simulate=False, seed=42):
             stream_bridge.stop()
 
     app = FastAPI(title="Telemetry live replay", lifespan=lifespan)
+
+    cad = Path(__file__).resolve().parents[2] / "pump-coursework" / "static"
+    if cad.is_dir():
+        app.mount("/pump-cad", StaticFiles(directory=cad), name="pump-cad")
+
+    @app.get("/pump-view.js")
+    def pump_view():
+        return Response((Path(__file__).parent / "static" / "pump-view.js").read_text(encoding="utf-8"),
+                        media_type="application/javascript")
 
     @app.get("/", response_class=HTMLResponse)
     def index():

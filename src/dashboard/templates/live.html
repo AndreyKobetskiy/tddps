@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Live телеметрия</title>
   <link rel="stylesheet" href="/live.css">
+  <script type="importmap">{"imports":{"three":"/pump-cad/vendor/build/three.module.min.js"}}</script>
 </head>
 <body>
   <header class="masthead">
@@ -27,9 +28,24 @@
     </section>
     <section class="card equipment">
       <div class="eyebrow dark">КАРТА ДАТЧИКОВ</div>
-      <h2 id="machine-title"></h2>
+      <div class="machine-heading">
+        <h2 id="machine-title"></h2>
+        <div id="pump-views" role="group" aria-label="Вид насоса" hidden>
+          <button aria-pressed="true" aria-controls="illustration">2D</button>
+          <button aria-pressed="false" aria-controls="pump-scene">3D</button>
+        </div>
+      </div>
+      <div id="pump-message" role="status" hidden></div>
       <p id="diagnosis" hidden role="status"></p>
-      <div class="drawing"><div id="illustration"></div><div id="sensors"></div></div>
+      <div class="drawing">
+        <div id="illustration"></div>
+        <div id="pump-scene" hidden>
+          <div id="pump-viewport"></div>
+          <div id="pump-parts" role="group" aria-label="Узлы насоса"></div>
+          <small>Перетаскивайте для вращения · Колесо для масштаба · Нажмите на узел для выбора датчика</small>
+        </div>
+        <div id="sensors"></div>
+      </div>
       <div class="key"><span>● Нет данных</span><span>● Норма</span><span>● Сигнал детектора</span><span>● Признак диагноза</span></div>
       <div id="sensor-tip" role="tooltip" hidden></div>
     </section>
@@ -47,6 +63,7 @@
       <ol id="events"><li class="empty">События появятся при поступлении данных</li></ol></section>
   </main>
   <script>window.REPLAY_ORIGIN = Number("__ORIGIN__");</script>
+  <script src="/pump-view.js"></script>
   <script src="/equipment.js"></script>
   <script src="/live.js"></script>
 </body>

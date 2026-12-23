@@ -2,10 +2,12 @@ PYTHON ?= python3
 export PYTHON
 ARGS ?= --scenario random --delay 10 --accident-interval 15 45 --clean
 TDDPS_MQTT_PORT ?= 1883
+SPEED ?= 4
 
-.PHONY: help install up down run web simulate test smoke grafana-check dashboard
+.PHONY: help install up down run web simulate test smoke grafana-check dashboard experiment
 help:
 	@echo 'install  up  down  run  web  simulate  test  smoke  grafana-check  dashboard'
+	@echo "experiment  generate  datasets  batch  replay  benchmark  benchmark-report  performance-check"
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -36,3 +38,43 @@ grafana-check:
 
 dashboard:
 	$(PYTHON) -m scripts.make_grafana_dashboard
+
+experiment:
+	docker compose up -d --build --wait
+	docker compose build source
+	docker compose run --rm -T --no-deps --entrypoint python source -u -m scripts.full_experiment --speed $(SPEED)
+
+SIZE ?= 100MiB
+WORKERS ?= 6
+BATCH_SIZE ?= 500
+SEED ?= 42
+SOURCE = docker compose run --rm -T --no-deps
+BENCH = $(SOURCE) --entrypoint python source -u -m scripts.benchmark
+
+.PHONY: generate batch benchmark datasets replay bench-up
+bench-up:
+	docker compose up -d --wait postgres
+	docker compose run --rm -T --no-deps datasets
+	docker compose up -d grafana
+	docker compose build source
+
+generate benchmark: bench-up
+	$(BENCH) $@ --size "$(SIZE)" --workers $(WORKERS) --batch-size $(BATCH_SIZE) --seed $(SEED)
+
+batch: bench-up
+	$(BENCH) batch --dataset "$(DATASET)" --workers $(WORKERS) --batch-size $(BATCH_SIZE)
+
+datasets: bench-up
+	$(SOURCE) source --list-datasets
+
+replay:
+	docker compose up -d --build --wait
+	docker compose build source
+	$(SOURCE) source --replay "$(DATASET)" --speed $(SPEED) --batch-size $(BATCH_SIZE) $(if $(LIMIT),--limit-steps $(LIMIT))
+
+.PHONY: benchmark-report performance-check
+benchmark-report:
+	@docker compose exec -T postgres psql -X -v ON_ERROR_STOP=1 -U tddps_grafana -d tddps --csv < config/postgres/benchmark-report.sql
+
+performance-check:
+	$(PYTHON) tests/check_performance.py
