@@ -24,8 +24,10 @@ def flatten_point(point):
     return payload
 
 
-def publish_frame(client, frame):
+def publish_frame(client, frame, *, run_id=None):
     suffix = f"{frame['machine_id']}/{frame['field']}"
+    if run_id is not None:
+        frame = {**frame, "point": {**frame["point"], "run_id": run_id}}
     messages = (("telemetry", flatten_point(frame["point"])), ("dashboard", frame))
     pending = []
     for prefix, payload in messages:

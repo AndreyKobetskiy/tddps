@@ -6,6 +6,47 @@ services:
       - "127.0.0.1:${TDDPS_WS_PORT:-9001}:9001"
     volumes:
       - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt-data:/mosquitto/data
+
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tddps
+      POSTGRES_PASSWORD: ${TDDPS_POSTGRES_PASSWORD:-tddps-local-admin}
+      TDDPS_ARCHIVE_PASSWORD: ${TDDPS_ARCHIVE_PASSWORD:-tddps-local-archive}
+      TDDPS_GRAFANA_DB_PASSWORD: ${TDDPS_GRAFANA_DB_PASSWORD:-tddps-local-grafana}
+    volumes:
+      - ./config/postgres/init.sql:/docker-entrypoint-initdb.d/01-tddps.sql:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres, -d, tddps]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  archive:
+    build:
+      context: .
+      dockerfile: config/postgres/archive.Dockerfile
+    environment:
+      PGHOST: postgres
+      PGDATABASE: tddps
+      PGUSER: tddps_archive
+      PGPASSWORD: ${TDDPS_ARCHIVE_PASSWORD:-tddps-local-archive}
+      TDDPS_MQTT_HOST: mqtt
+      TDDPS_ARCHIVE_BATCH_SIZE: ${TDDPS_ARCHIVE_BATCH_SIZE:-500}
+      TDDPS_ARCHIVE_FLUSH_SECONDS: ${TDDPS_ARCHIVE_FLUSH_SECONDS:-1}
+    depends_on:
+      mqtt:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, test, -f, /tmp/tddps-archive-ready]
+      interval: 2s
+      timeout: 2s
+      retries: 15
 
   grafana:
     image: grafana/grafana:latest
@@ -14,11 +55,17 @@ services:
     environment:
       - GF_INSTALL_PLUGINS=grafana-mqtt-datasource
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
+      - TDDPS_GRAFANA_DB_PASSWORD=${TDDPS_GRAFANA_DB_PASSWORD:-tddps-local-grafana}
     volumes:
       - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
     depends_on:
-      - mqtt
+      mqtt:
+        condition: service_started
+      postgres:
+        condition: service_healthy
 
 volumes:
+  mqtt-data:
+  postgres-data:
   grafana-data:
