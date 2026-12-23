@@ -1,5 +1,15 @@
-/__pycache__/
-/data*/
-/plots*/
-/sample*/
-/predictions*
+/data/
+__pycache__/
+*.py[cod]
+/sample/
+/plots/
+/plots_modes/
+/sample_modes/
+
+# Local datasets and experiment results
+/experiments/
+
+/reports/
+/.venv/
+/.env
+.pytest_cache/
