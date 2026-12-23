@@ -39,7 +39,7 @@ class Compatibility(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(props["color"]["fixedColor"], "#FF3030")
                 self.assertFalse(excluded.get("Time"))
             return obj
-        config = json.loads(dashboard.read_text(), object_hook=collect)
+        config = json.loads(dashboard.read_text(encoding="utf-8"), object_hook=collect)
         self.assertEqual(config["time"], {"from": "now-1m", "to": "now"})
         self.assertTrue(topics)
         self.assertLessEqual(topics, {f"telemetry/{f['machine_id']}/{f['field']}" for f in frames})
@@ -81,6 +81,17 @@ class Compatibility(unittest.IsolatedAsyncioTestCase):
             "time": 123, "ref": 12, "obs_1": 0, "obs_2": -3.5,
             "anomaly_1": 0, "anomaly_2": -3.5,
         })
+
+    def test_run_id_is_available_in_full_frame_only(self):
+        _, frames = next(iter_ticks(42))
+        frame = frames[0]
+        client = Mock()
+        run_id = "097abef4-3729-4b40-9d97-e89a82f2e555"
+        publish_frame(client, frame, run_id=run_id)
+        grafana, live = (json.loads(call.args[1]) for call in client.publish.call_args_list)
+        self.assertEqual(live["point"]["run_id"], run_id)
+        self.assertNotIn("run_id", grafana)
+        self.assertNotIn("run_id", frame["point"])
 
     def test_resubscribe(self):
         bridge = MQTTStream()

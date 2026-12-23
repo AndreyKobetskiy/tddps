@@ -9,7 +9,8 @@ Python загружает модули из пакетов `src` и `scripts`.
 Шаблоны лежат в `src/dashboard/templates/`, стили и скрипты — в
 `src/dashboard/static/`. Адреса в браузере сохраняются.
 Генератор конфигурации Grafana запускается через `make dashboard`.
-Единственный рабочий JSON — [telemetry.json](../config/grafana/provisioning/dashboards/telemetry.json).
+Grafana загружает [telemetry.json](../config/grafana/provisioning/dashboards/telemetry.json)
+и [incidents.json](../config/grafana/provisioning/dashboards/incidents.json).
 Docker Compose подключает [provisioning](../config/grafana/provisioning)
 и [mosquitto.conf](../config/mosquitto/mosquitto.conf) только для чтения.
 
@@ -33,6 +34,9 @@ flowchart LR
   SIMPUB --> MQTT["Mosquitto"]
   PUB --> MQTT
   MQTT --> GF["Grafana · telemetry/+/+"]
+  MQTT --> ARCHIVE["scripts.archive_telemetry · dashboard/+/+"]
+  ARCHIVE --> DB["PostgreSQL"]
+  DB --> INCIDENTS["Grafana · Аварии оборудования"]
   MQTT --> BRIDGE["src.transport.mqtt"]
   BRIDGE --> API["src.dashboard.live · FastAPI/SSE"]
   API --> LIVE["live.html / live.js"]
@@ -61,6 +65,26 @@ flowchart LR
 - WebDashboard читает `dashboard/<machine_id>/<field>`. JSON содержит `machine_id`, `field` и полный `point` с полями `t`, `ref`, `readings`, `events`. Необязательные поля включают `predictions`, `diagnosis`, `incident` и `twin`. При переполнении очереди подробной подписки мост сохраняет последние 256 сообщений.
 
 Публикации независимы. Для сопоставления используйте идентификатор машины, поле и время в миллисекундах (`time` и `t`). Издатели и мост нужно обновлять вместе.
+
+### SQL-архив
+
+Контейнер `archive` подписывается на полные кадры `dashboard/+/+`. В `telemetry`
+хранятся поле, оборудование, модельная метка, время приёма и полный `point` в
+JSONB. Издатели записывают в `point.run_id` UUID запуска, поэтому прогоны с
+одинаковыми модельными метками остаются различимы. Кадры старых издателей
+попадают в один общий запуск с нулевым UUID.
+
+`equipment_incidents` хранит одну строку на аварию по UUID запуска, объекту и
+модельному времени начала. Повторные кадры обновляют последнюю наблюдавшуюся
+фазу, а результат классификатора добавляется при первом диагнозе. Grafana
+выбирает период по времени первого полученного сообщения и читает таблицу
+через отдельную роль с правом `SELECT`.
+
+Архиватор подтверждает кадры MQTT QoS 1 после коммита обеих таблиц. Первичные
+ключи делают повторную доставку идемпотентной. У брокера есть постоянная сессия
+архиватора с конечной очередью. Схема и SQL-роли создаются при первичной
+инициализации тома PostgreSQL. Параметры и команды для проверки приведены в
+[README.md](../README.md#ручная-проверка-архива-аварий).
 
 ### Контракт WebDashboard
 

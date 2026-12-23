@@ -2,6 +2,7 @@
 import argparse
 import time
 from decimal import Decimal, InvalidOperation
+from uuid import uuid4
 
 import paho.mqtt.client as mqtt
 
@@ -53,6 +54,7 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="tddps-simulator")
     client.connect(args.host, args.port, keepalive=30)
     client.loop_start()
+    run_id = str(uuid4())
     try:
         for timestamp, frames in iter_ticks(
                 args.seed, scenario=args.scenario, delay=args.delay * 10,
@@ -66,7 +68,7 @@ def main():
                     announced.add(mid)
                     elapsed = (timestamp - EPOCH_MS) / 1000
                     print(f"{elapsed:.1f} с · объект №{mid} · {incident['title']}", flush=True)
-                publish_frame(client, frame)
+                publish_frame(client, frame, run_id=run_id)
             if args.interval:
                 time.sleep(args.interval)
     except KeyboardInterrupt:

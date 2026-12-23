@@ -2,6 +2,7 @@
 import argparse
 import time
 from pathlib import Path
+from uuid import uuid4
 
 import paho.mqtt.client as mqtt
 
@@ -25,10 +26,11 @@ def main():
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="tddps-replay")
     client.connect(args.host, args.port, keepalive=30)
     client.loop_start()
+    run_id = str(uuid4())
     try:
         last_timestamp = None
         for frame in iter_frames(dataset):
-            publish_frame(client, frame)
+            publish_frame(client, frame, run_id=run_id)
             timestamp = frame["point"]["t"]
             if last_timestamp is not None and timestamp != last_timestamp and args.interval:
                 time.sleep(args.interval)

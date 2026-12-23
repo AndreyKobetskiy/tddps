@@ -1,0 +1,98 @@
+{
+  "id": null,
+  "uid": "equipment-incidents",
+  "title": "Аварии оборудования",
+  "tags": ["telemetry", "incidents", "postgresql"],
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "timezone": "browser",
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "5s",
+  "templating": {
+    "list": [
+      {
+        "name": "equipment",
+        "label": "Оборудование",
+        "type": "query",
+        "datasource": {"type": "grafana-postgresql-datasource", "uid": "tddps-postgres"},
+        "query": "SELECT 'Все' AS __text, '0' AS __value UNION SELECT machine_name, machine_id::text FROM equipment_incidents ORDER BY __value",
+        "refresh": 1,
+        "multi": false,
+        "includeAll": false,
+        "current": {"text": "Все", "value": "0"}
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Аварии за период",
+      "gridPos": {"x": 0, "y": 0, "w": 6, "h": 4},
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "tddps-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(*) AS \"Аварии\" FROM equipment_incidents WHERE $__timeFilter(first_seen_at) AND ('0' = ${equipment:sqlstring} OR machine_id::text = ${equipment:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Объекты с авариями",
+      "gridPos": {"x": 0, "y": 4, "w": 6, "h": 4},
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "tddps-postgres"},
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT count(DISTINCT machine_id) AS \"Объекты\" FROM equipment_incidents WHERE $__timeFilter(first_seen_at) AND ('0' = ${equipment:sqlstring} OR machine_id::text = ${equipment:sqlstring})"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "barchart",
+      "title": "Аварии по оборудованию",
+      "gridPos": {"x": 6, "y": 0, "w": 18, "h": 8},
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "tddps-postgres"},
+      "fieldConfig": {"defaults": {"decimals": 0, "min": 0}, "overrides": []},
+      "options": {"orientation": "horizontal", "showValue": "always", "legend": {"showLegend": false}},
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT machine_name AS \"Оборудование\", count(*) AS \"Аварии\" FROM equipment_incidents WHERE $__timeFilter(first_seen_at) AND ('0' = ${equipment:sqlstring} OR machine_id::text = ${equipment:sqlstring}) GROUP BY machine_name ORDER BY count(*) DESC, machine_name"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "table",
+      "title": "Журнал аварий",
+      "description": "Период отбирается по времени поступления первого сообщения об аварии. Фаза соответствует последнему сохранённому кадру сценария, первый диагноз берётся из классификатора.",
+      "gridPos": {"x": 0, "y": 8, "w": 24, "h": 14},
+      "datasource": {"type": "grafana-postgresql-datasource", "uid": "tddps-postgres"},
+      "fieldConfig": {"defaults": {"custom": {"filterable": true}}, "overrides": []},
+      "options": {"showHeader": true},
+      "targets": [
+        {
+          "refId": "A",
+          "editorMode": "code",
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT first_seen_at AS \"Поступление\", machine_name AS \"Оборудование\", title AS \"Авария\", phase_label AS \"Последняя фаза\", coalesce(diagnosis_title, '—') AS \"Первый диагноз\", round((diagnosis_model_ms - started_model_ms) / 1000.0, 1)::double precision AS \"Диагноз через, с\" FROM equipment_incidents WHERE $__timeFilter(first_seen_at) AND ('0' = ${equipment:sqlstring} OR machine_id::text = ${equipment:sqlstring}) ORDER BY first_seen_at DESC LIMIT 1000"
+        }
+      ]
+    }
+  ]
+}
