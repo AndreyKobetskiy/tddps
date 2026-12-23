@@ -1,0 +1,17 @@
+apiVersion: 1
+
+datasources:
+  - name: TDDPS PostgreSQL
+    type: postgres
+    uid: tddps-postgres
+    url: postgres:5432
+    user: tddps_grafana
+    access: proxy
+    editable: false
+    jsonData:
+      database: tddps
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+    secureJsonData:
+      password: $TDDPS_GRAFANA_DB_PASSWORD

@@ -24,16 +24,17 @@ make run
 
 В дальнейшем в активированном окружении достаточно `make run`.
 Откройте [WebDashboard](http://127.0.0.1:8000) или [Grafana](http://127.0.0.1:3000).
-Стенд запускает брокер, Grafana, веб-сервер и один симулятор со случайными
-авариями. Предварительно остановите старые процессы Python на тех же портах.
+Стенд запускает брокер, PostgreSQL, архиватор, Grafana, веб-сервер и один
+симулятор со случайными авариями. Предварительно остановите старые процессы
+Python на тех же портах.
 При первом запуске Grafana может потребоваться время на установку MQTT-плагина.
 Ctrl+C останавливает процессы Python. Для остановки контейнеров выполните
-`make down`. Том Grafana при этом сохраняется.
+`make down`. Данные PostgreSQL и Grafana сохраняются в томах Docker.
 
 | Команда | Действие |
 |---|---|
 | `make run ARGS="--scenario motor_overheating --delay 10 --clean"` | Запуск стенда с заданным профилем |
-| `make up` | Только контейнеры Mosquitto и Grafana |
+| `make up` | Mosquitto, PostgreSQL, архиватор и Grafana |
 | `make web`, `make simulate` | Отдельные процессы в разных терминалах |
 | `make test` | Модульные тесты и проверка сборки HTML |
 | `make smoke` | Проверка MQTT и SSE с временным локальным брокером |
@@ -43,6 +44,40 @@ Ctrl+C останавливает процессы Python. Для останов
 Для запуска без Make используйте [пошаговую инструкцию](docs/SYSTEM_GUIDE.md).
 После переноса файлов команды Python используют синтаксис `python -m пакет.модуль`.
 Например, веб-сервер запускается командой `python -m scripts.live_dashboard --simulate`.
+
+## Ручная проверка архива аварий
+
+В PowerShell из корня проекта выполните команды ниже. Для симулятора нужен
+`paho-mqtt` из `requirements.txt`. Остановите другие издатели телеметрии перед запуском.
+
+```powershell
+docker compose up -d --build --wait
+python -m scripts.mqtt_simulate --scenario motor_overheating --delay 2 --clean
+```
+
+Откройте [Grafana → Аварии оборудования](http://127.0.0.1:3000/d/equipment-incidents/equipment-incidents).
+При первом входе с настройками по умолчанию используйте `admin` / `admin`.
+Дождитесь строки «Токарный станок · Отказ охлаждения двигателя» в журнале.
+В течение прогона у этой строки обновляется фаза, а после срабатывания
+классификатора появляется первый диагноз. При первой загрузке пустого журнала
+обновите страницу после появления записи, чтобы в фильтре появился объект.
+
+Во втором окне PowerShell проверьте накопление кадров и запись об аварии.
+
+```powershell
+docker compose exec -T postgres psql -U postgres -d tddps -c "SELECT count(*) AS frames FROM telemetry WHERE machine_id = 1;"
+docker compose exec -T postgres psql -U postgres -d tddps -c "SELECT machine_name, title, phase_label, diagnosis_title FROM equipment_incidents ORDER BY first_seen_at DESC LIMIT 5;"
+```
+
+Первый запрос выдаёт растущее число кадров, второй показывает одну строку
+на аварию за этот прогон. После `Ctrl+C` и повторного запуска симулятора
+в журнале появится отдельная строка. После `docker compose down` и нового
+`docker compose up -d --wait` прежние записи по-прежнему доступны.
+
+Архиватор записывает до 500 кадров за транзакцию или по истечении секунды
+с первого кадра пачки. Параметры задаются переменными
+`TDDPS_ARCHIVE_BATCH_SIZE` и `TDDPS_ARCHIVE_FLUSH_SECONDS` перед запуском Compose.
+История хранится в томе `postgres-data` без автоматического удаления.
 
 ## Структура репозитория
 
