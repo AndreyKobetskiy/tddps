@@ -28,6 +28,7 @@ Docker Compose и GNU Make. Python-зависимости устанавлива
 | `make batch DATASET=UUID WORKERS=1` | Последовательный контроль уже созданного набора |
 | `make batch DATASET=UUID WORKERS=6` | Параллельный повтор с теми же исходными данными |
 | `make replay DATASET=UUID LIMIT=600 SPEED=2` | Воспроизвести первые 600 шагов через Mosquitto |
+| `make verify-10gb` | [Проверить сохранённый прогон на 10 ГиБ](BENCHMARK_10GIB.md#проверка-на-защите) по исходным показаниям и метрикам |
 | `make benchmark-report` | Все измерения по запускам в CSV в стандартном выводе |
 | `make performance-check` | Проверить запросы работающего Grafana через API с хоста |
 

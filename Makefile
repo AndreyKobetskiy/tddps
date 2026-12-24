@@ -7,7 +7,7 @@ SPEED ?= 4
 .PHONY: help install up down run web simulate test smoke grafana-check dashboard experiment
 help:
 	@echo 'install  up  down  run  web  simulate  test  smoke  grafana-check  dashboard'
-	@echo "experiment  generate  datasets  batch  replay  benchmark  benchmark-report  performance-check"
+	@echo "experiment  generate  datasets  batch  replay  benchmark  benchmark-report  verify-10gb  performance-check"
 
 install:
 	$(PYTHON) -m pip install -r requirements.txt
@@ -78,3 +78,13 @@ benchmark-report:
 
 performance-check:
 	$(PYTHON) tests/check_performance.py
+
+VERIFY_PROJECT ?= tddps-bench-check
+RUN_ID ?= 47456bc3-3f7c-4e11-a684-9fca25e46b52
+VERIFY_COMPOSE = docker compose -p "$(VERIFY_PROJECT)"
+
+.PHONY: verify-10gb
+verify-10gb:
+	@docker volume inspect "$(VERIFY_PROJECT)_postgres-data" >/dev/null || { echo "Проверьте Docker и том проекта $(VERIFY_PROJECT)."; exit 1; }
+	@COMPOSE_IGNORE_ORPHANS=true $(VERIFY_COMPOSE) up -d --no-recreate --wait postgres
+	@$(VERIFY_COMPOSE) exec -T postgres psql -X -q -P pager=off -v ON_ERROR_STOP=1 -U tddps_dataset -d tddps -v run_id="$(RUN_ID)" < config/postgres/verify-10gb.sql
